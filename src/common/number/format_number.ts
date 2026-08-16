@@ -27,6 +27,10 @@ export const numberFormatToLocale = (
       return ["de", "es", "it"]; // Use German with fallback to Spanish then Italian formatting 1.234.567,89
     case NumberFormat.space_comma:
       return ["fr", "sv", "cs"]; // Use French with fallback to Swedish and Czech formatting 1 234 567,89
+    case NumberFormat.space_decimal:
+      // No locale combines space grouping with a decimal point, so format with
+      // United States formatting and swap the group separators afterwards.
+      return ["en-US", "en"];
     case NumberFormat.quote_decimal:
       return ["de-CH"]; // Use German (Switzerland) formatting 1'234'567.89
     case NumberFormat.system:
@@ -54,6 +58,17 @@ const getNumberFormatter = (
   }
   return formatter;
 };
+
+// The SI Brochure (9th edition, 5.4.4) and NIST SP 811 (5.4.4) separate digits
+// into groups of three with a thin space, and keep the decimal point as decimal
+// marker: 1 123 456.78. A narrow no-break space is used so the groups are not
+// split across lines.
+const SI_GROUP_SEPARATOR = "\u202f"; // narrow no-break space
+
+const applySiGroupSeparator = (parts: Intl.NumberFormatPart[]) =>
+  parts.map((part) =>
+    part.type === "group" ? { ...part, value: SI_GROUP_SEPARATOR } : part
+  );
 
 /**
  * Formats a number based on the user's preference with thousands separator(s) and decimal character for better legibility.
@@ -90,10 +105,14 @@ export const formatNumberToParts = (
     localeOptions?.number_format !== NumberFormat.none &&
     !Number.isNaN(Number(num))
   ) {
-    return getNumberFormatter(
+    const parts = getNumberFormatter(
       locale,
       getDefaultFormatOptions(num, options)
     ).formatToParts(Number(num));
+
+    return localeOptions?.number_format === NumberFormat.space_decimal
+      ? applySiGroupSeparator(parts)
+      : parts;
   }
 
   if (
