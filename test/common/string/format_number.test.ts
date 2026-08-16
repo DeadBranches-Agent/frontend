@@ -31,6 +31,17 @@ describe("formatNumber", () => {
     assert.strictEqual(formatNumber(1234.5, defaultLocale), "1,234.5");
   });
 
+  it("Test format 'space_decimal' (SI Brochure 5.4.4 / NIST SP 811 5.4.4)", () => {
+    assert.strictEqual(
+      formatNumber(1123456.78, {
+        ...defaultLocale,
+        language: "de",
+        number_format: NumberFormat.space_decimal,
+      }),
+      "1 123 456.78"
+    );
+  });
+
   it("Test format 'none' (keep dot despite language 'de')", () => {
     assert.strictEqual(
       formatNumber(1.23, {

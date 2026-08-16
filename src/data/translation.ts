@@ -8,6 +8,7 @@ export enum NumberFormat {
   decimal_comma = "decimal_comma",
   quote_decimal = "quote_decimal",
   space_comma = "space_comma",
+  space_decimal = "space_decimal",
   none = "none",
 }
 
